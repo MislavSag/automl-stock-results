@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoML za predviđanje prinosa dionica: sažetak rezultata</title>
+<style>
+:root { --page:#f9f9f9; --surface:#ffffff; --ink:#191919; --ink2:#666666; --grid:#e7e7e7; --axis:#c2c2c2; --series:#257de0; --ref:#9c9c9c; }
+@media (prefers-color-scheme: dark) {
+  :root { --page:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#474747; --series:#338ced; --ref:#666666; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--page); color:var(--ink); font:16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 40px 20px 64px; }
+h1 { font-size: 1.9rem; line-height:1.2; margin: 0 0 8px; }
+h2 { font-size: 1.25rem; margin: 40px 0 10px; }
+p.lead { color: var(--ink2); margin: 0 0 24px; }
+.card { background: var(--surface); border:1px solid var(--grid); border-radius: 10px; padding: 20px; margin: 14px 0; }
+.tiles { display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.tile { background: var(--surface); border:1px solid var(--grid); border-radius: 10px; padding: 14px 16px; }
+.tile b { display:block; font-size: 1.6rem; line-height:1.2; }
+.tile span { color: var(--ink2); font-size: .88rem; }
+table { border-collapse: collapse; width: 100%; font-size: .94rem; }
+th, td { text-align: right; padding: 7px 10px; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--ink2); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+.scroll { overflow-x: auto; }
+.chart h3 { margin: 0 0 2px; font-size: 1rem; }
+.chart p { margin: 0 0 14px; color: var(--ink2); font-size: .88rem; }
+.row { display:grid; grid-template-columns: 250px 1fr; align-items:center; gap: 10px; padding: 5px 0; }
+.row .name { font-size: .9rem; }
+.row .name small { color: var(--ink2); display:block; font-size:.78rem; }
+.track { position:relative; height: 20px; border-left: 1px solid var(--axis); }
+.bar { height: 20px; background: var(--series); border-radius: 0 4px 4px 0; }
+.bar.ref { background: var(--ref); }
+.val { position:absolute; top:0; line-height:20px; font-size:.85rem; padding-left:6px; font-variant-numeric: tabular-nums; }
+.row:hover .name { font-weight: 600; }
+.legend { display:flex; gap:18px; font-size:.82rem; color:var(--ink2); margin-top:10px; }
+.legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; vertical-align:-1px; }
+ul { padding-left: 20px; margin: 8px 0; }
+li { margin: 6px 0; }
+footer { color: var(--ink2); font-size: .85rem; margin-top: 40px; }
+@media (max-width: 600px) { .row { grid-template-columns: 1fr; gap: 2px; } }
+</style>
+</head>
+<body>
+<main>
+<h1>AutoML za predviđanje prinosa dionica</h1>
+<p class="lead">Sažetak rezultata istraživanja: automatski odabir modela i predobrade za tjedno rangiranje američkih dionica te portfelj koji iz tih prognoza nastaje nakon troškova. Stanje: prosinac 2026.</p>
+
+<div class="tiles">
+  <div class="tile"><b>0,58–0,66</b><span>neto Sharpe najboljih varijanti, 2020.–2026.</span></div>
+  <div class="tile"><b>7–8 %</b><span>godišnji neto prinos uz volatilnost oko 7 %</span></div>
+  <div class="tile"><b>0,02</b><span>tjedni rank IC najboljih modela</span></div>
+  <div class="tile"><b>0,65</b><span>Sharpe tržišta u istom razdoblju</span></div>
+</div>
+
+<h2>Postavka</h2>
+<div class="card">
+<ul>
+  <li><b>Univerzum:</b> veća polovica dionica indeksa Russell 3000 po tržišnoj kapitalizaciji.</li>
+  <li><b>Prediktori:</b> oko 1100 karakteristika (fundamenti, cijene i volumen, opcije, analitičari, zarade) ili oko 300 kompozita koji grupiraju srodne karakteristike.</li>
+  <li><b>Modeli:</b> ridge, elastic net, LightGBM DART, MLP, TabM i RealMLP. Tuner sam bira predobradu, filtere prediktora, oblik cilja i skup prediktora; svaki model je ansambl pet najboljih konfiguracija.</li>
+  <li><b>Vrednovanje:</b> 12 godišnjih ponovnih treniranja, test 2015.–2026.; portfelji se ocjenjuju od siječnja 2020. do srpnja 2026.</li>
+  <li><b>Portfelj:</b> long-short optimizacija s ograničenjem volatilnosti do 10 % i bruto izloženosti do 2.</li>
+  <li><b>Troškovi:</b> tržišni utjecaj, 2 bp po trgovini i naknada za posudbu dionica od 0,5 do 2 % godišnje ovisno o veličini.</li>
+</ul>
+</div>
+
+<h2>Glavni rezultat</h2>
+<div class="card chart">
+  <h3>Neto Sharpe po pristupu</h3>
+  <p>Prosjek šest modela, optimizirani portfelj s budžetom rizika, 2020-01 do 2026-07, nakon svih troškova.</p>
+  <div id="bars"></div>
+  <div class="legend"><span><i style="background:var(--series)"></i>strategija</span><span><i style="background:var(--ref)"></i>tržište (usporedba)</span></div>
+</div>
+
+<div class="card scroll">
+<table>
+<thead><tr><th>Tjedni model</th><th>God. prinos</th><th>Volatilnost</th><th>Sharpe</th></tr></thead>
+<tbody>
+<tr><td>Ridge, sve karakteristike</td><td>7,2 %</td><td>7,8 %</td><td>0,56</td></tr>
+<tr><td>Šest modela, sve karakteristike</td><td>5,1 %</td><td>8,3 %</td><td>0,29</td></tr>
+<tr><td>Šest modela, kompoziti</td><td>7,8 %</td><td>7,3 %</td><td>0,66</td></tr>
+<tr><td>Šest modela, kompoziti i zarade</td><td>7,1 %</td><td>7,3 %</td><td>0,58</td></tr>
+<tr><td>Ridge, tuner bira skup prediktora</td><td>7,1 %</td><td>6,9 %</td><td>0,61</td></tr>
+<tr><td>Šest modela, tuner bira skup prediktora</td><td>7,4 %</td><td>7,8 %</td><td>0,58</td></tr>
+<tr><td>Tržište</td><td>15,3 %</td><td>20,9 %</td><td>0,65</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>Kvaliteta prognoza</h2>
+<div class="card scroll">
+<table>
+<thead><tr><th>Model (tuner bira skup prediktora)</th><th>Tjedni rank IC od 2020.</th><th>t</th></tr></thead>
+<tbody>
+<tr><td>RealMLP</td><td>0,022</td><td>3,0</td></tr>
+<tr><td>MLP</td><td>0,019</td><td>2,6</td></tr>
+<tr><td>Ridge</td><td>0,016</td><td>1,6</td></tr>
+<tr><td>LightGBM DART</td><td>0,015</td><td>1,6</td></tr>
+<tr><td>Elastic net</td><td>0,013</td><td>1,5</td></tr>
+<tr><td>TabM</td><td>0,001</td><td>0,1</td></tr>
+<tr><td>Prosjek šest modela</td><td>0,020</td><td>2,1</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>Što smo naučili</h2>
+<div class="card">
+<ul>
+  <li><b>Troškovi određuju rezultat.</b> Ista ridge prognoza daje Sharpe 0,88 bez naknade za posudbu i fiksnog troška, a 0,56 s njima.</li>
+  <li><b>Tjedni horizont je najbolji.</b> Mjesečni (0,16) i dnevni (0,21) daju slabije portfelje; kombinacija horizonata ne nadmašuje sam tjedni.</li>
+  <li><b>Kompoziti pomažu nelinearnim modelima,</b> a linearnom ridgeu više odgovaraju pojedinačne karakteristike. Kad tuner sam bira, uzima oba skupa otprilike podjednako.</li>
+  <li><b>Složeniji dodaci nisu pomogli:</b> interakcije s tržišnim režimima, drugi stupanj modela i rekurzivno rangiranje dali su Sharpe ispod 0,25.</li>
+  <li><b>Signal postoji, ali je skroman.</b> Rank IC oko 0,02 je statistički vidljiv, no strategija nakon troškova po Sharpeu ne nadmašuje jasno tržište.</li>
+</ul>
+</div>
+
+<h2>Ograničenja</h2>
+<div class="card">
+<ul>
+  <li>Razdoblje ocjene je 6,5 godina; razlike u Sharpeu od 0,1 do 0,3 nisu statistički razlučive.</li>
+  <li>Svi pristupi ocijenjeni su na istom razdoblju, pa je najbolji rezultat dijelom posljedica odabira.</li>
+  <li>Velik dio prinosa dolazi iz 2020.; u varijanti sa svim karakteristikama ridge bez te godine ima Sharpe 0,15.</li>
+  <li>Naknade za posudbu su pretpostavke, a ne procjene iz podataka.</li>
+  <li>Ovo je povijesna simulacija i nije investicijski savjet.</li>
+</ul>
+</div>
+
+<footer>Sharpe je računat na prinos iznad bezrizične stope. Svi prinosi su neto, nakon troškova trgovanja i posudbe.</footer>
+</main>
+<script>
+const data = [
+  ["Tjedno, kompoziti", "šest modela", 0.66, 0],
+  ["Tjedno + dnevno, kombinacija", "šest modela", 0.65, 0],
+  ["Tjedno, kompoziti i zarade", "šest modela", 0.58, 0],
+  ["Tjedno, tuner bira skup prediktora", "šest modela", 0.58, 0],
+  ["Tjedno, sve karakteristike", "šest modela", 0.29, 0],
+  ["Dnevno, kompoziti", "šest modela", 0.21, 0],
+  ["Rekurzivno rangiranje", "kontrola iz literature", 0.17, 0],
+  ["Mjesečno, kompoziti", "šest modela", 0.16, 0],
+  ["Tržište", "kupi i drži", 0.65, 1]
+];
+const max = 0.8, host = document.getElementById("bars");
+for (const [name, sub, v, ref] of data) {
+  const pct = 100 * v / max, txt = v.toFixed(2).replace(".", ",");
+  const row = document.createElement("div"); row.className = "row"; row.title = name + ": Sharpe " + txt;
+  row.innerHTML = '<div class="name">' + name + '<small>' + sub + '</small></div>' +
+    '<div class="track"><div class="bar' + (ref ? " ref" : "") + '" style="width:' + pct + '%"></div>' +
+    '<span class="val" style="left:' + pct + '%">' + txt + '</span></div>';
+  host.appendChild(row);
+}
+</script>
+</body>
+</html>
